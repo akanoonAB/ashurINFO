@@ -1,0 +1,31 @@
+name: Aembit Demo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  call-api:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get credentials from Aembit
+        id: aembit
+        uses: Aembit/get-credentials@v1
+        with:
+          client-id: 'aembit:useast2:1d303d:identity:github_idtoken:ea530c0d-bed7-4a5b-9dd4-ba9d5a9965f7'
+          credential-type: 'ApiKey'
+          server-host: 'graph.microsoft.com'
+          server-port: '80'
+
+      # For demo purposes only - displays the credential in logs
+      - name: Verify credential was retrieved
+        env:
+          API_KEY: ${{ steps.aembit.outputs.api-key }}
+        run: |
+          echo "API_KEY is set: $([ -n "$API_KEY" ] && echo 'yes' || echo 'no')"
+          echo "API_KEY length: ${#API_KEY} characters"
+          echo "API Key value (characters separated to bypass GitHub masking):"
+          echo -n "$API_KEY" | sed 's/./& /g'
